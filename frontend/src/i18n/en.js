@@ -580,6 +580,10 @@ const en = {
     fulfilledOn: 'Handed over on {date} · {site}',
     closedOn: { declined: 'Declined on {date}', cancelled: 'Cancelled on {date}' },
   },
+  map: {
+    directions: 'Get directions',
+    hint: 'Tap a green dot to see the nursery and get directions to it.',
+  },
   board: {
     title: 'Surplus Board',
     intro: 'Mature plants offered by verified nurseries. Request what you need for greening; you arrange pickup with the nursery.',

@@ -579,6 +579,10 @@ const rw = {
     fulfilledOn: 'Byahererekanyijwe {date} · {site}',
     closedOn: { declined: 'Byanzwe {date}', cancelled: 'Byahagaritswe {date}' }, // TODO: Kinyarwanda to review
   },
+  map: {
+    directions: 'Reba inzira igerayo', // TODO: unsure
+    hint: "Kanda ku kadomo k'icyatsi urebe pepiniyeri n'inzira igerayo.", // TODO: unsure
+  },
   board: {
     title: 'Ibimera birenze',
     intro: 'Ingemwe zikuze zitangwa na pepiniyeri zemejwe. Saba ibyo ukeneye; uzumvikana na pepiniyeri uko uzazifata.',

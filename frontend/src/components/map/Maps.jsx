@@ -4,14 +4,10 @@
 import { useEffect } from 'react'
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { useI18n } from '../../i18n/I18nProvider'
+import { directionsUrl } from '../../utils/directions'
 
 // Centre of Kigali
 const KIGALI = [-1.9441, 30.0619]
-
-// Route from the visitor's own position to a point. On a phone this opens the Google Maps app.
-export function directionsUrl(lat, lng) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}`
-}
 
 // Shows every marker: with several points the map zooms out until all of them are visible.
 function FitToPoints({ points }) {

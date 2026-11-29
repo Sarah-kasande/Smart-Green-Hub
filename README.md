@@ -1005,12 +1005,14 @@ mobile-money payments, delivery, web push notifications, native apps.
 
 ## 17. Changes after the defense panel
 
-The defense panel (24 November 2026) asked for three changes. All three are done:
+The defense panel (24 November 2026) asked for five changes. All five are done:
 
 | Panel feedback | What was changed |
 |----------------|------------------|
 | Make the README complete enough to install and run the project | Added [Quick start for moderators](#quick-start-for-moderators): requirements with versions, cloning, installing the dependencies, creating the databases, a complete settings file to copy, starting the app, sample data, a guided tour of the main workflow, every test command with its expected result, and a troubleshooting table. The architecture and deployment sections now describe the live setup (Vercel, Render, Neon). |
 | Make the code clear and well organised | Added [How the code is organised](#e-how-the-code-is-organised): the request flow, the rules the code follows and where each feature lives. ESLint now checks the backend as well as the frontend (`npm run lint`, no errors). Database writes that were still inside two route files moved into a new `services/settingsService.js`, so every route only validates the input and calls a service. Every source file now starts with a comment saying what it does. Invisible characters in the CSV export were replaced by a readable `﻿` escape, and unused template files were removed. |
+| The map on the homepage only shows the map and does not lead to the place | Tapping a nursery on the map now opens its details with a **Get directions** link (Google Maps, route from where you are; on a phone it opens the Google Maps app). The list view has the same link, the map zooms to show every nursery, and a hint explains how to use it. The institution maps get the same link (`frontend/src/components/map/Maps.jsx`, `frontend/src/utils/directions.js`). |
+| The literature review does not match the project | Chapter Two of the report was revised: the related-works section is organised around the five functions the system implements, with new sources on the planting formula, low digital skills and offline-first software, and Table 4 and Section 2.7 map each feature to its evidence (report only, no code change). |
 | Make the entity relationship diagram clear and visible | Redrew the ERD with all 20 tables (the two support tables were missing), large text, crow's-foot notation, a key, and no line crossing a table. It is split into two readable parts and shown in [section 9](#9-technology-and-architecture) and in Chapter Three of the report. |
 
 Author: Sarah Kasande, African Leadership University.
