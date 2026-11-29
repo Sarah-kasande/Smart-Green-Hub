@@ -9,22 +9,26 @@ schools, sector offices, churches, hotels and community greening groups that wan
 It is a **decision-support and surplus-prevention system, not an online shop**: there is no cart, checkout,
 payment, retail product search or delivery tracking.
 
-ALU BSc Software Engineering capstone project.
-
-
-Link to the Demo: https://drive.google.com/file/d/1aEGkOR0qwfKxIRA8WfbiV072qqosOMpU/view?usp=sharing
+ALU BSc Software Engineering capstone project by Sarah Kasande (supervisor: Ndinelao Iitumba).
 
 | | |
 |---|---|
 | **Live app** | https://smart-green-hub-113q.vercel.app |
 | **Live API** | https://smart-green-hub.onrender.com (health check: `/api/health`) |
+| **Source code** | https://github.com/Sarah-kasande/Smart-Green-Hub (public) |
+| **Demo video** | https://drive.google.com/file/d/1aEGkOR0qwfKxIRA8WfbiV072qqosOMpU/view?usp=sharing |
 | **Languages** | English and Kinyarwanda |
 | **Works on** | Any modern phone or computer browser; can be installed like an app; records work offline |
+
+> **Moderators and reviewers:** start with [Quick start for moderators](#quick-start-for-moderators). It explains,
+> step by step, how to review the live app, install the dependencies, run the project on your own computer and run
+> the tests.
 
 ---
 
 ## Contents
 
+- [Quick start for moderators](#quick-start-for-moderators)
 1. [The problem](#1-the-problem)
 2. [What the app does: four jobs](#2-what-the-app-does-four-jobs)
 3. [Who uses it](#3-who-uses-it)
@@ -41,6 +45,241 @@ Link to the Demo: https://drive.google.com/file/d/1aEGkOR0qwfKxIRA8WfbiV072qqosO
 14. [Troubleshooting](#14-troubleshooting)
 15. [Before the pilot, and future work](#15-before-the-pilot-and-future-work)
 16. [Documents and credits](#16-documents-and-credits)
+
+---
+
+## Quick start for moderators
+
+This section is written for moderators and reviewers. It covers everything needed to **review**, **install**,
+**run** and **test** the project, in order. Sections 1 to 16 below give the full details.
+
+### A. Review the live app (no installation)
+
+1. Open https://smart-green-hub.onrender.com/api/health first. The API runs on a free Render plan that sleeps when
+   unused, so the first answer can take up to about 60 seconds. When it shows `"status":"ok"` and
+   `"database":"connected"`, the system is ready.
+2. Open the app: https://smart-green-hub-113q.vercel.app. The public pages (homepage, *How it works*, *Directory*,
+   *Impact*, *Privacy*) need no account. Switch language with **EN / Kinyarwanda** at the top.
+3. To see the signed-in pages, choose **Register** and create a nursery or institution account (a 6-digit code is
+   sent to your email). A new organisation must be approved by the administrator before its full menu appears.
+   For a reviewer login with administrator access, contact the student: passwords are never stored in this
+   repository.
+
+The live database holds real data from the pilot nurseries, so please do not use it for load or stress tests.
+To try every feature freely, run the project on your own computer (part B), where you are the administrator.
+
+### B. Run the project on your own computer
+
+#### B1. Install the requirements
+
+| Software | Version | Download | Check it is installed |
+|----------|---------|----------|-----------------------|
+| **Node.js** (includes npm) | 20 or newer (developed and tested with Node 24) | https://nodejs.org | `node -v` and `npm -v` |
+| **MySQL Community Server** | 8.x | https://dev.mysql.com/downloads/mysql/ | `mysql --version` |
+| **Git** | any recent version | https://git-scm.com/downloads | `git --version` |
+| **Microsoft Edge** | any recent version (only for the end-to-end tests) | https://www.microsoft.com/edge | — |
+
+During the MySQL installation, choose a **root password** and remember it. On Windows, MySQL runs as the
+`MySQL80` service and starts with the computer (check it in the *Services* app). No other database, Docker or cloud
+account is needed: the live database (Neon PostgreSQL) is not used locally.
+
+#### B2. Get the code
+
+```bash
+git clone https://github.com/Sarah-kasande/Smart-Green-Hub.git
+cd Smart-Green-Hub
+```
+
+All the commands below start from this `Smart-Green-Hub` folder (the project root) unless they say otherwise.
+
+#### B3. Install the dependencies
+
+```bash
+npm run setup
+```
+
+This installs the packages of both parts of the project (it runs `npm install` in `backend/` and in `frontend/`).
+It takes a few minutes the first time. The main dependencies, all listed in `backend/package.json` and
+`frontend/package.json`:
+
+| Part | Main packages |
+|------|---------------|
+| Backend (API) | Express 5, Sequelize 6, mysql2 and pg (database drivers), bcryptjs, jsonwebtoken, helmet, cors, cookie-parser, express-rate-limit, express-validator, node-cron, morgan; tests: Jest, Supertest |
+| Frontend (app) | React 19, Vite 8, React Router 7, Axios, Tailwind CSS 4, shadcn/ui (Radix), Recharts, Leaflet, Dexie, vite-plugin-pwa; tests: Playwright, ESLint |
+
+#### B4. Create the local databases (first time only)
+
+Sign in to MySQL as root (`mysql -u root -p`, then type the root password from B1) and run the lines below.
+Replace `<local-password>` with a password of your choice for the project's own database user:
+
+```sql
+CREATE DATABASE IF NOT EXISTS smart_green_hub_dev;
+CREATE DATABASE IF NOT EXISTS smart_green_hub_test;
+CREATE DATABASE IF NOT EXISTS smart_green_hub_e2e;
+CREATE USER IF NOT EXISTS 'sgh_local'@'localhost' IDENTIFIED BY '<local-password>';
+GRANT ALL ON smart_green_hub_dev.* TO 'sgh_local'@'localhost';
+GRANT ALL ON smart_green_hub_test.* TO 'sgh_local'@'localhost';
+GRANT ALL ON smart_green_hub_e2e.* TO 'sgh_local'@'localhost';
+EXIT;
+```
+
+`smart_green_hub_dev` is used by the running app, `smart_green_hub_test` by the backend tests and
+`smart_green_hub_e2e` by the browser tests. You do not create any tables: the app creates them itself.
+
+#### B5. Create the settings file `backend/.env.local`
+
+No settings files are in the repository (they would hold secrets). Create a new text file named `.env.local`
+inside the `backend` folder with the content below, and replace the three values in `< >`:
+
+```env
+NODE_ENV=development
+PORT=5000
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=smart_green_hub_dev
+DB_USER=sgh_local
+DB_PASSWORD=<local-password from B4>
+DB_SSL=false
+JWT_SECRET=<any long random text, for example 40 letters and numbers>
+ADMIN_EMAIL=admin@example.test
+ADMIN_PASSWORD=<a password for your local administrator>
+APP_URL=http://localhost:5173
+CORS_ORIGIN=http://localhost:5173
+```
+
+- `DB_PORT` is MySQL's port: `3306` is the default. If another program (for example XAMPP) already uses 3306 and
+  your MySQL listens on another port, write that port here.
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` create **your local administrator** the first time the API starts.
+- No email account is needed: without `BREVO_API_KEY`, every email (including the 6-digit codes) is printed in
+  the terminal instead of being sent.
+- `backend/.env.example` lists every setting the API understands. The frontend needs no settings file.
+
+#### B6. Start the app
+
+```bash
+npm run dev
+```
+
+This one command checks that MySQL answers, creates or updates the tables (migrations), and starts both parts:
+
+| Part | Address | Lines in the terminal start with |
+|------|---------|----------------------------------|
+| API (backend) | http://localhost:5000 (health check: http://localhost:5000/api/health) | `[api]` |
+| App (frontend) | **http://localhost:5173**, the address to open in the browser | `[app]` |
+
+Open **http://localhost:5173** and sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from B5. Press **Ctrl+C**
+in the terminal to stop both parts. Next time, only `npm run dev` is needed.
+
+To start each part on its own instead: `cd backend` then `npm run dev`, and in a second terminal `cd frontend`
+then `npm run dev`.
+
+#### B7. Optional: add sample data (local database only)
+
+A new database has no plant species, so *Add batch* only offers "My species is not listed". To try the app with
+data, stop the app (Ctrl+C) and run, from the project root:
+
+```bash
+cd backend
+node scripts/seed-species.js
+```
+
+This adds 35 plants commonly grown around Kigali (estimated growing times). Then, to add sample nurseries,
+institutions, batches, sales and hand-overs, all labelled **[DEMO]**, choose a password for the demo accounts:
+
+```bash
+# macOS / Linux / Git Bash
+DEMO_PASSWORD=Demo12345 node scripts/seed-demo.js
+```
+
+```powershell
+# Windows PowerShell
+$env:DEMO_PASSWORD="Demo12345"; node scripts/seed-demo.js
+```
+
+The script prints the demo accounts it created; they all use the `DEMO_PASSWORD` you chose. Go back to the
+project root (`cd ..`) and run `npm run dev` again. Both scripts refuse to run against the live database.
+
+#### B8. Try the main workflow
+
+1. **Register a nursery:** sign out, choose **Register → Nursery**, fill in the details. The 6-digit code appears
+   in the terminal (a line starting with `[api]`); enter it on the *Verify your email* screen.
+2. **Approve it:** sign in as the administrator → **Verification** → approve the nursery.
+3. **Record stock and sales:** sign in as the nursery → **Batches → Add batch**, then **Sales & Expenses**.
+   Try it offline too: switch the browser to offline (developer tools → Network → Offline), record a sale, switch
+   back online and watch it sync.
+4. **See the risk alerts:** **Alerts → Check now** runs the risk evaluation immediately (it also runs every night
+   at 02:00 Kigali time). **Planting** shows how many plants to grow next.
+5. **Redirect surplus:** post plants on the **Surplus Board**; register and approve an **institution** the same
+   way, request the plants as the institution, approve as the nursery, then confirm the hand-over on **both**
+   sides. Stock goes down and the **Impact** pages update only after both confirmations.
+
+Section 4 explains every page for each role.
+
+### C. Run the tests
+
+| Test | Needs | Command | Expected result |
+|------|-------|---------|-----------------|
+| **Unit tests** (risk and planting formulas, homepage rules, species names, sales report, support, security utilities) | Only B3 | `cd backend` then `npx jest tests/unit --globalSetup="" --globalTeardown=""` | 6 suites, 86 tests passed, in about 10 seconds |
+| **All backend tests** (unit and API tests with Supertest) | B4 and `backend/.env.test` (below) | `cd backend` then `npm test` | every suite passes; the test database is rebuilt from the migrations first |
+| **End-to-end tests** (Playwright, real browser at phone and desktop size) | B4, Microsoft Edge and `backend/.env.e2e` (below) | `cd frontend` then `npm run test:e2e` | every test passes; an HTML report is saved in `frontend/e2e-report/` |
+| **Lint** | Only B3 | `npm run lint` (from the project root) | no errors |
+
+Add `--verbose` to the unit-test command to list every test by name.
+
+**`backend/.env.test`** (used only by `npm test`):
+
+```env
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=smart_green_hub_test
+DB_USER=sgh_local
+DB_PASSWORD=<local-password from B4>
+DB_SSL=false
+JWT_SECRET=test-secret-for-local-tests-only
+ADMIN_EMAIL=test-admin@example.test
+ADMIN_PASSWORD=TestAdmin123
+APP_URL=http://localhost:5173
+MAIL_FROM=Smart Green Hub <noreply@example.test>
+```
+
+**`backend/.env.e2e`** (used only by the end-to-end tests):
+
+```env
+PORT=5001
+NODE_ENV=development
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=smart_green_hub_e2e
+DB_USER=sgh_local
+DB_PASSWORD=<local-password from B4>
+DB_SSL=false
+JWT_SECRET=e2e-secret-for-local-tests-only
+ADMIN_EMAIL=e2e-admin@example.test
+ADMIN_PASSWORD=E2eAdmin123
+APP_URL=http://localhost:5174
+CORS_ORIGIN=http://localhost:5174
+MAIL_FROM=Smart Green Hub <noreply@example.test>
+EMAIL_OUTBOX_FILE=e2e-emails.jsonl
+```
+
+The end-to-end tests start their own API (port 5001) and app (port 5174), so stop `npm run dev` first. All tests
+refuse to run against a remote or live database (`backend/src/utils/dbSafety.js`), so they can never touch real
+data. Results of the last full run, including Lighthouse scores, are in `docs/TEST_REPORT.md`.
+
+### D. If something goes wrong
+
+| Problem | Solution |
+|---------|----------|
+| `npm run dev` says the database does not answer | Start MySQL (Windows: *Services* app → `MySQL80` → Start) and check `DB_HOST`, `DB_PORT`, `DB_USER` and `DB_PASSWORD` in `backend/.env.local` |
+| `Access denied for user 'sgh_local'` | The password in `.env.local` differs from the one in B4; run the `CREATE USER` / `GRANT` lines again or correct the file |
+| `npm` says `ENOENT` or `package.json not found` | You are in the wrong folder: run the command from the project root `Smart-Green-Hub` |
+| "Port 5000 (or 5173) is already in use" | The app is still running in another terminal; stop it there with Ctrl+C |
+| No 6-digit code arrives | Locally codes are not emailed: look in the terminal for the line starting with `[api]` that shows the code |
+| *Add batch* only offers "My species is not listed" | The database has no species yet: run `node scripts/seed-species.js` (B7), or add species as administrator in *Rules & Species* |
+| The end-to-end tests cannot find a browser | Install Microsoft Edge; the tests use the installed Edge |
+| The live app is slow to open | The free Render server was asleep: open `/api/health`, wait until it answers, then reload the app |
+
+More answers are in section 14.
 
 ---
 
@@ -350,27 +589,32 @@ Lists of batches and species are kept on the phone, so they also show offline. S
 
 | Part | Technology | Hosted on |
 |------|------------|-----------|
-| Frontend | React, Vite, Tailwind CSS v4, shadcn/ui, React Router, Axios, Dexie (IndexedDB), Leaflet + OpenStreetMap, vite-plugin-pwa (Workbox) | Vercel (service `frontend`) |
-| Backend | Node.js, Express, Sequelize, JWT, bcryptjs, helmet, Brevo (email) | Vercel (service `backend`); Render also supported |
-| Database | PostgreSQL (Neon) with SSL; MySQL 8 still works for local development and tests | Neon |
+| Frontend | React 19, Vite 8, Tailwind CSS v4, shadcn/ui, React Router 7, Axios, Dexie (IndexedDB), Leaflet + OpenStreetMap, Recharts, vite-plugin-pwa (Workbox) | Vercel |
+| Backend | Node.js, Express 5, Sequelize 6, JWT, bcryptjs, helmet, express-rate-limit, express-validator, node-cron, Brevo (email) | Render |
+| Database | PostgreSQL (Neon) with SSL; MySQL 8 for local development and tests | Neon |
 | Tests | Jest, Supertest, Playwright, Lighthouse | — |
+
+The live system (November 2026):
 
 ```
 Browser (React PWA, IndexedDB offline store, service worker)
-   │  one domain: https://<project>.vercel.app
+   │  https://smart-green-hub-113q.vercel.app
    ▼
-Vercel project (root vercel.json, two services)
-   ├─ /api/*      → service "backend"  : Express API as a Vercel Function ── Sequelize ── Neon PostgreSQL
-   │                  ├─ risk engine + planting planner (backend/src/services/riskRules.js)
-   │                  ├─ emails through the Brevo HTTP API, sent right after each action
-   │                  └─ /api/cron/nightly, called by Vercel Cron at 02:00 Kigali time:
-   │                     expire listings, run the risk check, retry waiting emails
-   └─ everything else → service "frontend": the built React app (static files)
+Vercel: the built React app (static files)
+   │  frontend/vercel.json rewrites every /api/* request to Render,
+   │  so the browser only ever talks to one site and the sign-in cookie is first-party
+   ▼
+Render: Express API (backend/src/server.js) ── Sequelize ── Neon PostgreSQL
+   ├─ security: helmet, rate limits, CSRF check, sign-in cookie, role checks
+   ├─ risk engine + planting planner (backend/src/services/riskRules.js)
+   ├─ node-cron: nightly at 02:00 Kigali time, expire listings and run the risk check;
+   │  every 5 minutes, send waiting emails
+   └─ emails through the Brevo HTTP API
 ```
 
-The app and the API share one domain, so the sign-in cookie is first-party and the app simply calls `/api`.
-The API can also run as a normal server (`backend/src/server.js`, with node-cron for the scheduled jobs): that is
-what `npm run dev` does locally, and what the earlier Render deployment used.
+Locally, `npm run dev` runs the same two parts: Vite (port 5173) forwards `/api` to the API (port 5000), which
+uses the local MySQL. The root `vercel.json` also allows a single-project Vercel deployment, with the API as a
+Vercel Function and Vercel Cron for the nightly job (section 13).
 
 The database has the 15 entities of the proposal (users, institutions, nurseries, plant species, batches, sales,
 expenses, risk alerts, surplus listings, surplus requests, impact records, rule settings, planting
@@ -383,9 +627,9 @@ support messages, docs/DEVIATIONS.md W51). Species proposed by nurseries are ord
 backend/src/
   config/        environment loading, database settings (SSL / CA certificate)
   migrations/    versioned database changes (sequelize-cli)
-  models/        18 tables
+  models/        20 tables
   middleware/    sign-in, roles, CSRF, validation, rate limits, errors
-  routes/        auth, me, uploads, operator, institution, admin, public, shared
+  routes/        auth, me, uploads, operator, institution, admin, public, shared, support, cron
   services/      business logic, one file per area (inventory, finance, sync, risk, planning, surplus, impact, ...)
   jobs/          scheduler (nightly risk check, email sending)
 backend/tests/   Jest unit and Supertest API tests
@@ -526,7 +770,8 @@ Local development and tests use a **local MySQL Server 8** installed on your com
 | Command | What runs |
 |---------|-----------|
 | `cd backend && npm test` | Jest unit and API tests (risk rules, planting, sync, surplus, codes, email outbox, ...) on the LOCAL test database |
-| `cd frontend && npm run test:e2e` | 34 Playwright tests in Microsoft Edge at phone and desktop size (starts its own API and app on the LOCAL e2e database) |
+| `cd backend && npx jest tests/unit --globalSetup="" --globalTeardown=""` | the 86 unit tests only; needs no database |
+| `cd frontend && npm run test:e2e` | 44 Playwright tests in Microsoft Edge at phone and desktop size (starts its own API and app on the LOCAL e2e database) |
 | `cd frontend && npm run lint` | ESLint |
 | `cd backend && node scripts/load-test.js http://localhost:5000 50 10` | 50-user load test (NFR01), local API only |
 
@@ -577,6 +822,9 @@ Render sets `PORT` and `RENDER=true` itself. Never set `DB_SSL`, `ENV_FILE` or `
 
 ## 13. Deployment
 
+Two deployments are supported. **The live system uses the second one**: the app on Vercel, the API on Render and
+the database on Neon (see [On Render (API)](#on-render-api)).
+
 ### On Vercel (frontend and API in one project)
 
 The root `vercel.json` defines two **services** in one Vercel project. **One `git push` to `main` builds and
@@ -612,6 +860,8 @@ service bindings.
 - After a deploy the new app version downloads in the background and switches on at the next page change.
 
 ### On Render (API)
+
+This is the live setup (API: https://smart-green-hub.onrender.com, app: https://smart-green-hub-113q.vercel.app).
 
 - **Render** (API): root directory `backend`, build command `npm install`, start command **`npm start`**.
   Auto-Deploy *On Commit* for branch `main`.
