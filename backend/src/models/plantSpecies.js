@@ -1,3 +1,4 @@
+// Table plant_species: species with the administrator's growing time and prime window; nurseries can propose new ones.
 const { SPECIES_CATEGORIES, SPECIES_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>

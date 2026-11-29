@@ -1,3 +1,4 @@
+// Table rule_settings: the risk rule values (Table 5); one default row, optionally one per species.
 module.exports = (sequelize, DataTypes, { common }) =>
   sequelize.define(
     'RuleSetting',

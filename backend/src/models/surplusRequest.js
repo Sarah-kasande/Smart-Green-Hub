@@ -1,3 +1,4 @@
+// Table surplus_requests: an institution's request for a listing or an available batch, up to the hand-over.
 const { REQUEST_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { common }) =>

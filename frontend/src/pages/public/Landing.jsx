@@ -6,7 +6,8 @@
 // Photos: free licences from Wikimedia Commons (src/content/photos.js, credits in the footer).
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Check, MapPin, Phone } from 'lucide-react'
+import { ArrowRight, Check, MapPin, Navigation, Phone } from 'lucide-react'
+import { directionsUrl } from '../../utils/directions'
 import { qs, useApi } from '../../api/useApi'
 import { useAuth } from '../../auth/AuthContext'
 import { useI18n } from '../../i18n/I18nProvider'
@@ -401,12 +402,20 @@ function Directory() {
                     {n.address_text ? ` · ${n.address_text}` : ''}
                   </span>
                 </p>
-                {n.contact_phone && (
-                  <a href={`tel:${n.contact_phone}`} className="mt-3 inline-flex min-h-10 items-center gap-2 font-semibold text-teal-text underline">
-                    <Phone className="size-4" aria-hidden="true" />
-                    {n.contact_phone}
-                  </a>
-                )}
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                  {n.contact_phone && (
+                    <a href={`tel:${n.contact_phone}`} className="inline-flex min-h-10 items-center gap-2 font-semibold text-teal-text underline">
+                      <Phone className="size-4" aria-hidden="true" />
+                      {n.contact_phone}
+                    </a>
+                  )}
+                  {n.latitude !== null && n.latitude !== undefined && n.longitude !== null && n.longitude !== undefined && (
+                    <a href={directionsUrl(n.latitude, n.longitude)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 font-semibold text-teal-text underline">
+                      <Navigation className="size-4" aria-hidden="true" />
+                      {t('map.directions')}
+                    </a>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -415,7 +424,7 @@ function Directory() {
           <Suspense fallback={<PageLoader />}>
             <PointsMap
               label={t('landing.directoryTitle')}
-              points={nurseries.map((n) => ({ id: n.id, lat: n.latitude, lng: n.longitude, title: n.name, lines: [`${n.district}, ${n.sector}`, n.contact_phone || ''] }))}
+              points={nurseries.map((n) => ({ id: n.id, lat: n.latitude, lng: n.longitude, title: n.name, lines: [`${t(`districts.${n.district}`)}, ${n.sector}`, n.address_text, n.contact_phone] }))}
             />
           </Suspense>
         )}

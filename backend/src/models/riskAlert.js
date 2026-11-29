@@ -1,3 +1,4 @@
+// Table risk_alerts: the result of the risk evaluation for one batch (level, numbers and suggested action).
 const { RISK_LEVELS, SUGGESTED_ACTIONS, ALERT_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { common }) =>

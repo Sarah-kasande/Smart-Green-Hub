@@ -1,3 +1,4 @@
+// Table impact_records: one confirmed hand-over (plants delivered and where they were planted).
 module.exports = (sequelize, DataTypes, { common }) =>
   sequelize.define(
     'ImpactRecord',

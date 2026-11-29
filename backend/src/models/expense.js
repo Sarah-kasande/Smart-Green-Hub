@@ -1,3 +1,4 @@
+// Table expenses: money a nursery spends (seeds, labour, water, ...), for profit or loss.
 module.exports = (sequelize, DataTypes, { archivable }) =>
   sequelize.define(
     'Expense',

@@ -1,3 +1,4 @@
+// Shown for an address the app does not know, with a link back to the home page.
 import { Link } from 'react-router-dom'
 import { buttonClasses } from '../components/ui/buttonStyles'
 import { useI18n } from '../i18n/I18nProvider'

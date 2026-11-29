@@ -1,3 +1,4 @@
+// Table auth_tokens: hashed 6-digit codes for email confirmation and password reset, with expiry and attempts.
 const { TOKEN_PURPOSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes) =>

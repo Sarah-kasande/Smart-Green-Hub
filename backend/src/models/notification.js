@@ -1,3 +1,4 @@
+// Table notifications: in-app messages and the email outbox (queued, sent, failed or skipped).
 const { NOTIFICATION_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { common }) =>

@@ -1,3 +1,4 @@
+// Table sales: one sale from a batch (quantity, price, date); recorded online or offline.
 module.exports = (sequelize, DataTypes, { archivable }) =>
   sequelize.define(
     'Sale',

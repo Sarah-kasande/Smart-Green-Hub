@@ -1,3 +1,4 @@
+// Table audit_logs: who did what, to which record, and why (never deleted). Written by services/auditService.js.
 module.exports = (sequelize, DataTypes) =>
   sequelize.define(
     'AuditLog',

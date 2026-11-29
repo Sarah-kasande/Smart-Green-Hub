@@ -1,3 +1,4 @@
+// Table nurseries: a nursery's details, location, verification status and visibility choices.
 const { VERIFICATION_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>

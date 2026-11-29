@@ -144,7 +144,7 @@ describe('CSV export', () => {
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toContain('text/csv');
     expect(res.headers['content-disposition']).toContain('attachment; filename="sales-');
-    const lines = res.text.replace(/^﻿/, '').trim().split('\r\n');
+    const lines = res.text.replace(/^\uFEFF/, '').trim().split('\r\n');
     expect(lines[0]).toBe('sale_id,date_kigali,nursery,district,species,quantity,unit_price_rwf,total_rwf,payment_note');
     expect(lines).toHaveLength(1 + 2); // the synced sale and this one; the removed sale is not exported
     expect(res.text).toContain(`"'=HYPERLINK(""http://x"")"`);
@@ -158,6 +158,6 @@ describe('CSV export', () => {
 
   test('the export has every row, also beyond the 500 shown on the page', async () => {
     const res = await admin.get(`/api/admin/sales/export?period=all&nursery_id=${nurseryA}`);
-    expect(res.text.replace(/^﻿/, '').trim().split('\r\n')).toHaveLength(1 + 507);
+    expect(res.text.replace(/^\uFEFF/, '').trim().split('\r\n')).toHaveLength(1 + 507);
   });
 });

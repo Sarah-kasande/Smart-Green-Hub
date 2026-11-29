@@ -1,4 +1,4 @@
-// Stores verification documents (and later batch photos) in MySQL and serves them only to
+// Stores verification documents and help-request screenshots in the database and serves them only to
 // the owner or an administrator (NFR03).
 const path = require('path');
 const { UploadedFile } = require('../models');
@@ -10,6 +10,8 @@ const { findOwnOrganisation } = require('./verificationService');
 
 // Keep only a safe, short file name (no folders, no control characters).
 function cleanFileName(name) {
+  // Removing control characters is the purpose of this pattern, so the rule against them is switched off here
+  // eslint-disable-next-line no-control-regex
   const base = path.basename(String(name || 'document')).replace(/[\u0000-\u001f\u007f"\\]/g, '').trim();
   return (base || 'document').slice(0, 200);
 }

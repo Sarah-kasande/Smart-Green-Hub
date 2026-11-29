@@ -1,3 +1,5 @@
+// Starting point of the React app: wraps the routes (App.jsx) in the providers for theme,
+// language, sign-in and offline sync, then starts the service worker.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

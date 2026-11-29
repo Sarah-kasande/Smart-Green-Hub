@@ -1,3 +1,4 @@
+// Table surplus_listings: plants a nursery offers on the Surplus Board (free or discounted, until an end date).
 const { OFFER_TYPES, LISTING_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>

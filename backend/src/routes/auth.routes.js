@@ -1,3 +1,5 @@
+// Accounts API, mounted at /api/auth: register, verify the email code, sign in and out,
+// forgotten and reset password (FR01, FR17). Sign-in and code routes are rate-limited.
 const express = require('express');
 const { body } = require('express-validator');
 const validate = require('../middleware/validate');

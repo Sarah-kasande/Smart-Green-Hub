@@ -1,3 +1,4 @@
+// Joins every route file under /api. Each file serves one group of users or one area.
 const express = require('express');
 
 const router = express.Router();

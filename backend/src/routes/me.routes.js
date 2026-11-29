@@ -5,7 +5,7 @@ const validate = require('../middleware/validate');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const authService = require('../services/authService');
 const verificationService = require('../services/verificationService');
-const audit = require('../services/auditService');
+const settings = require('../services/settingsService');
 const v = require('./validators');
 
 const router = express.Router();
@@ -18,13 +18,8 @@ router.patch(
   validate,
   async (req, res, next) => {
     try {
-      const changes = {};
-      for (const field of ['full_name', 'phone', 'preferred_language']) {
-        if (req.body[field] !== undefined) changes[field] = req.body[field] || null;
-      }
-      await req.user.update(changes);
-      await audit.log({ actorId: req.user.id, action: 'user.updated', entityType: 'user', entityId: req.user.id });
-      res.json({ user: authService.toSafeUser(req.user) });
+      const user = await settings.updateProfile(req.user, req.body);
+      res.json({ user: authService.toSafeUser(user) });
     } catch (error) {
       next(error);
     }

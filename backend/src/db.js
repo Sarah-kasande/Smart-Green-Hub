@@ -1,3 +1,5 @@
+// The single database connection (Sequelize) used by the whole API. The settings come from
+// config/database.js: PostgreSQL (Neon) when DATABASE_URL is set, otherwise the local MySQL.
 require('./config/env');
 const { Sequelize } = require('sequelize');
 const { buildDbConfig } = require('./config/database');

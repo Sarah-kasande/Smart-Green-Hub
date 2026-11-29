@@ -148,8 +148,8 @@ async function exportCsv(filters = {}) {
         .join(',')
     );
   }
-  // ﻿ lets Excel open the file as UTF-8 (Kinyarwanda names, accents)
-  return { csv: `﻿${lines.join('\r\n')}\r\n`, count: rows.length, range };
+  // The byte-order mark (\uFEFF) at the start lets Excel open the file as UTF-8 (Kinyarwanda names, accents)
+  return { csv: `\uFEFF${lines.join('\r\n')}\r\n`, count: rows.length, range };
 }
 
 module.exports = { PERIODS, periodRange, buildFilter, report, exportCsv, csvCell };

@@ -1,3 +1,4 @@
+// The Smart Green Hub logo (leaf mark and name), linking to the home page.
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 import { useI18n } from '../../i18n/I18nProvider'

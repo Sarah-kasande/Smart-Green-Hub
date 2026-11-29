@@ -1,3 +1,4 @@
+// Table uploaded_files: verification documents and help-request screenshots, stored in the database.
 const { FILE_PURPOSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>

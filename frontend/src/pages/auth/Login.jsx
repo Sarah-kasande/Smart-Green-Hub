@@ -1,3 +1,5 @@
+// Sign-in page. After signing in, each role is sent to its own home page; an account whose email is
+// not confirmed yet is sent to the code screen.
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorCode, fieldErrors } from '../../api/client'

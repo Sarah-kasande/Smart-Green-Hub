@@ -1,3 +1,4 @@
+// Table batches: one group of plants of one species sown together, with its stock, dates and stage.
 const { BATCH_STAGES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>

@@ -1,3 +1,4 @@
+// Table stock_adjustments: plants added or removed from a batch with a reason (for example losses).
 module.exports = (sequelize, DataTypes, { common }) =>
   sequelize.define(
     'StockAdjustment',

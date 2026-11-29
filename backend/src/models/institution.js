@@ -1,3 +1,4 @@
+// Table institutions: the profile of a receiving organisation (school, church, hotel, ...), one per user.
 const { ORG_TYPES, VERIFICATION_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>

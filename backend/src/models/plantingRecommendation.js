@@ -1,3 +1,4 @@
+// Table planting_recommendations: how many plants of a species a nursery should plant next, and why.
 const { RECOMMENDATION_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { common }) =>

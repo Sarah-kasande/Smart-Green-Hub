@@ -1,3 +1,4 @@
+// Table users: every account (operator, institution or administrator); the password is stored only as a bcrypt hash.
 const { ROLES, LANGUAGES, USER_STATUSES } = require('../utils/constants');
 
 module.exports = (sequelize, DataTypes, { archivable }) =>
