@@ -45,6 +45,7 @@ ALU BSc Software Engineering capstone project by Sarah Kasande (supervisor: Ndin
 14. [Troubleshooting](#14-troubleshooting)
 15. [Before the pilot, and future work](#15-before-the-pilot-and-future-work)
 16. [Documents and credits](#16-documents-and-credits)
+17. [Changes after the defense panel](#17-changes-after-the-defense-panel)
 
 ---
 
@@ -219,12 +220,12 @@ Section 4 explains every page for each role.
 
 | Test | Needs | Command | Expected result |
 |------|-------|---------|-----------------|
-| **Unit tests** (risk and planting formulas, homepage rules, species names, sales report, support, security utilities) | Only B3 | `cd backend` then `npx jest tests/unit --globalSetup="" --globalTeardown=""` | 6 suites, 86 tests passed, in about 10 seconds |
+| **Unit tests** (risk and planting formulas, homepage rules, species names, sales report, support, security utilities) | Only B3 | `npm run test:unit` (from the project root) | 6 suites, 86 tests passed, in about 10 seconds |
 | **All backend tests** (unit and API tests with Supertest) | B4 and `backend/.env.test` (below) | `cd backend` then `npm test` | every suite passes; the test database is rebuilt from the migrations first |
 | **End-to-end tests** (Playwright, real browser at phone and desktop size) | B4, Microsoft Edge and `backend/.env.e2e` (below) | `cd frontend` then `npm run test:e2e` | every test passes; an HTML report is saved in `frontend/e2e-report/` |
-| **Lint** | Only B3 | `npm run lint` (from the project root) | no errors |
+| **Lint** (ESLint on the backend and the frontend) | Only B3 | `npm run lint` (from the project root) | no errors |
 
-Add `--verbose` to the unit-test command to list every test by name.
+To list every unit test by name: `cd backend` then `npx jest tests/unit --globalSetup="" --globalTeardown="" --verbose`.
 
 **`backend/.env.test`** (used only by `npm test`):
 
@@ -280,6 +281,59 @@ data. Results of the last full run, including Lighthouse scores, are in `docs/TE
 | The live app is slow to open | The free Render server was asleep: open `/api/health`, wait until it answers, then reload the app |
 
 More answers are in section 14.
+
+### E. How the code is organised
+
+The project has two independent parts in one repository: `backend/` (the API) and `frontend/` (the app). Each
+has its own `package.json`, and the root `package.json` only runs commands for both.
+
+**One request, from the screen to the database:**
+
+```
+frontend page (pages/...)  →  api/client.js (Axios, adds the CSRF header)  →  /api/...
+   →  backend/src/app.js (security headers, rate limit, CSRF check, sign-in cookie)
+   →  routes/*.routes.js (checks the input with express-validator, checks the role)
+   →  services/*Service.js (the business rules, database transactions, audit log)
+   →  models/*.js (Sequelize, one file per table)  →  database (Neon PostgreSQL live, MySQL locally)
+```
+
+**Rules the code follows:**
+
+- **Routes stay thin.** A route only validates the input, calls one service function and sends the JSON answer.
+  It never writes to the database itself; all business rules live in `services/`.
+- **One service per area** (inventory, finance, risk, planning, surplus, impact, sync, ...), named
+  `<area>Service.js`. The risk and planting formulas are pure functions in `services/riskRules.js`, with no
+  database access, so they are easy to read and to test.
+- **Every change that touches stock runs in one transaction** (for example a sale and the stock it removes), and
+  every important action is written to the audit log (`services/auditService.js`).
+- **Errors have codes.** Services throw `HttpError(status, CODE, message)` (`utils/httpError.js`); one error
+  handler (`middleware/errorHandler.js`) sends them as JSON, and the app shows the code's text in English or
+  Kinyarwanda (`frontend/src/i18n/`).
+- **No text is written in the pages.** Every word on screen comes from `i18n/en.js` and `i18n/rw.js`.
+- **Each file starts with a short comment** that says what it does and which requirement (FR / NFR) or change
+  (`docs/DEVIATIONS.md`) it belongs to.
+- **ESLint checks both parts**: `npm run lint` from the project root.
+
+**Where to find each feature:**
+
+| Feature | Backend (`backend/src/`) | Frontend (`frontend/src/`) |
+|---------|--------------------------|----------------------------|
+| Register, sign in, email codes, reset password | `routes/auth.routes.js`, `services/authService.js`, `services/otpService.js` | `pages/auth/`, `auth/AuthContext.jsx` |
+| Own profile and nursery settings | `routes/me.routes.js`, `services/settingsService.js`, `services/verificationService.js` | `pages/account/` |
+| Batches and stock | `services/inventoryService.js`, `services/batchDates.js`, `services/stockService.js` | `pages/operator/Batches.jsx`, `BatchNew.jsx`, `BatchDetail.jsx` |
+| Sales, expenses, profit or loss | `services/financeService.js` | `pages/operator/SalesExpenses.jsx` |
+| Risk alerts (nightly and on demand) | `services/riskRules.js` (formulas), `services/riskService.js`, `jobs/scheduler.js` | `pages/operator/Alerts.jsx` |
+| Planting plan | `services/planningService.js` | `pages/operator/Planting.jsx` |
+| Surplus Board, Available plants, requests, hand-over | `services/surplusService.js`, `services/availablePlantsService.js` | `pages/operator/SurplusListings.jsx`, `pages/institution/Board.jsx`, `pages/shared/Requests.jsx` |
+| Impact | `services/impactService.js` | `pages/shared/Impact.jsx` |
+| Offline recording and sync | `services/syncService.js` | `offline/db.js`, `offline/sync.js`, `pages/operator/SyncPage.jsx` |
+| Administrator pages | `routes/admin.routes.js`, `services/adminService.js`, `services/adminRecordsService.js`, `services/speciesService.js`, `services/homepageService.js`, `services/salesReportService.js` | `pages/admin/` |
+| Help and support | `routes/support.routes.js`, `services/supportService.js` | `pages/shared/Help.jsx`, `pages/admin/Support.jsx`, `offline/supportOutbox.js` |
+| Notifications and email | `services/notificationService.js`, `services/emailService.js`, `services/emailTemplates.js` | `pages/shared/Notifications.jsx` |
+| Security | `middleware/auth.js`, `csrf.js`, `rateLimits.js`, `validate.js`, `organisation.js` | `api/client.js`, `auth/RequireRole.jsx` |
+| Database tables | `models/` (20 tables), `migrations/` | — |
+
+The database design is shown in the entity relationship diagram in [section 9](#9-technology-and-architecture).
 
 ---
 
@@ -623,6 +677,14 @@ uploaded files) and the two tables of the support module that the proposal did n
 support messages, docs/DEVIATIONS.md W51). Species proposed by nurseries are ordinary plant-species rows with a `status`
 (approved, pending, rejected, merged) and who requested and decided them (docs/DEVIATIONS.md W39); no extra table.
 
+**Entity relationship diagram.** All 20 tables, in two parts. Part (b) repeats the tables of part (a) that it
+links to as grey dashed boxes. The lines use crow's-foot notation: two bars mean exactly one, a circle means
+optional, the three-pronged foot means many. Every table also has `created_at` and `updated_at`.
+
+![Entity relationship diagram, part (a): accounts, inventory, finance, risk and planning](design/erd-part-a.png)
+
+![Entity relationship diagram, part (b): surplus redirection, impact and supporting tables](design/erd-part-b.png)
+
 ```
 backend/src/
   config/        environment loading, database settings (SSL / CA certificate)
@@ -940,5 +1002,15 @@ mobile-money payments, delivery, web push notifications, native apps.
   `frontend/src/content/photos.js` and in the app footer
 - Font: Manrope, SIL Open Font License (`frontend/src/assets/fonts/OFL-LICENSE.txt`)
 - Maps: © OpenStreetMap contributors
+
+## 17. Changes after the defense panel
+
+The defense panel (24 November 2026) asked for three changes. All three are done:
+
+| Panel feedback | What was changed |
+|----------------|------------------|
+| Make the README complete enough to install and run the project | Added [Quick start for moderators](#quick-start-for-moderators): requirements with versions, cloning, installing the dependencies, creating the databases, a complete settings file to copy, starting the app, sample data, a guided tour of the main workflow, every test command with its expected result, and a troubleshooting table. The architecture and deployment sections now describe the live setup (Vercel, Render, Neon). |
+| Make the code clear and well organised | Added [How the code is organised](#e-how-the-code-is-organised): the request flow, the rules the code follows and where each feature lives. ESLint now checks the backend as well as the frontend (`npm run lint`, no errors). Database writes that were still inside two route files moved into a new `services/settingsService.js`, so every route only validates the input and calls a service. Every source file now starts with a comment saying what it does. Invisible characters in the CSV export were replaced by a readable `﻿` escape, and unused template files were removed. |
+| Make the entity relationship diagram clear and visible | Redrew the ERD with all 20 tables (the two support tables were missing), large text, crow's-foot notation, a key, and no line crossing a table. It is split into two readable parts and shown in [section 9](#9-technology-and-architecture) and in Chapter Three of the report. |
 
 Author: Sarah Kasande, African Leadership University.
